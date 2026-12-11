@@ -11,6 +11,21 @@
 
   const PRIORITY_COMPONENTS = { "AE.ADBE Motion": true, "AE.ADBE Opacity": true };
 
+  /**
+   * Effect name as Effect Controls shows it, e.g. "Transform (My Preset)".
+   * Component.getInstanceName() is in Adobe's official premierepro-types but
+   * may be missing in older Premiere builds: then the plain display name.
+   */
+  async function effectLabel(comp) {
+    const display = await comp.getDisplayName();
+    if (typeof comp.getInstanceName !== "function") return display;
+    let inst = "";
+    try { inst = String((await comp.getInstanceName()) || "").trim(); } catch (e) { inst = ""; }
+    if (!inst || inst === display) return display;
+    if (display && inst.indexOf(display) === 0) return inst;     // already "Transform (Preset)"
+    return display ? display + " (" + inst + ")" : inst;
+  }
+
   function ticksOf(tickTime) {
     if (!tickTime) return NaN;
     if (typeof tickTime.ticksNumber === "number") return tickTime.ticksNumber;
@@ -166,7 +181,7 @@
       for (let c = 0; c < count; c++) {
         const comp = chain.getComponentAtIndex(c);
         const matchName = await comp.getMatchName();
-        const compName = await comp.getDisplayName();
+        const compName = await effectLabel(comp);
         const pcount = comp.getParamCount();
         for (let p = 0; p < pcount; p++) {
           const param = comp.getParam(p);

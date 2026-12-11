@@ -91,6 +91,13 @@
     this.size = { w, h };
     const u = Math.min(w, h) / (1 + 2 * MARGIN);
     this.geo = { u, x0: (w - u) / 2, y0: (h - u) / 2 };   // top-left of the 0..1 square
+    // line widths and knobs follow the card size (the whole panel scales as one piece)
+    const s = Math.max(0.55, Math.min(1.5, Math.min(w, h) / 220));
+    this.sc = s;
+    this.el.curve.setAttribute("stroke-width", n1(6.5 * s));
+    this.el.hlines.setAttribute("stroke-width", n1(2.6 * s));
+    this.el.aring.setAttribute("r", n1(10 * s)); this.el.bring.setAttribute("r", n1(10 * s));
+    this.el.a.setAttribute("r", n1(7 * s)); this.el.b.setAttribute("r", n1(7 * s));
     this.svg.setAttribute("width", w);
     this.svg.setAttribute("height", h);
     this._renderStatic();
@@ -160,9 +167,10 @@
     const el = this.el, k = "h" + which;
     const active = this.hover === which || (this.drag && this.drag.which === which);
     const cx = n1(p.x), cy = n1(p.y);
-    set(el[k + "halo"], { cx, cy, r: active ? 17 : 0, fill: mix(color, COL.bg, 0.7) });
-    set(el[k + "ring"], { cx, cy, r: 10 });
-    set(el[k], { cx, cy, r: active ? 8.5 : 7, fill: color });
+    const s = this.sc || 1;
+    set(el[k + "halo"], { cx, cy, r: active ? n1(17 * s) : 0, fill: mix(color, COL.bg, 0.7) });
+    set(el[k + "ring"], { cx, cy, r: n1(10 * s) });
+    set(el[k], { cx, cy, r: n1((active ? 8.5 : 7) * s), fill: color });
   };
 
   // ---- mouse interaction ----
@@ -178,7 +186,7 @@
     const m = this._local(e);
     const c1 = this._toPx(hd.def.x1, hd.def.y1), c2 = this._toPx(hd.def.x2, hd.def.y2);
     const d1 = Math.hypot(m.x - c1.x, m.y - c1.y), d2 = Math.hypot(m.x - c2.x, m.y - c2.y);
-    if (Math.min(d1, d2) > HIT) return 0;
+    if (Math.min(d1, d2) > Math.max(12, HIT * (this.sc || 1))) return 0;
     return d1 <= d2 ? 1 : 2;
   };
   GraphEditor.prototype._setHover = function (which) {

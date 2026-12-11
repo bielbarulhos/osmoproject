@@ -60,20 +60,11 @@ body {
 .graph-svg { position: absolute; left: 0; top: 0; }
 .toolbar { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; min-height: 32px; max-width: 100%; margin-top: 8px; padding: 2px 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; flex-shrink: 0; }
 
-/* ---- adaptive sizes (classes set by layout() from the panel width) ---- */
-#app.compact .stage { padding: 0 8px; }
-#app.compact .bottombar { padding: 0 8px; }
-#app.compact .btn.primary { padding: 7px 12px; letter-spacing: 1.6px; }
-#app.compact .header { padding: 0 6px 0 8px; }
-/* height priority (layout() in main.js): presets and buttons give way before the curve square */
+/* ---- sizes: every px size below is the BASE size; src/ui/scale.js multiplies them by one factor ---- */
 #app.saved-hidden .saved { display: none; }
-#app.tiny .brand span { display: none; }
-#app.tiny .selinfo { display: none; }
-#app.tiny .bottombar { justify-content: center; }
-#app.tiny .sep { display: none; }
 
 /* ---- saved curves ---- */
-.saved { box-sizing: border-box; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 10px 12px 6px 12px; flex-shrink: 0; }
+.saved { box-sizing: border-box; align-self: center; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 10px 12px 6px 12px; flex-shrink: 0; }
 .thumb { position: relative; width: 36px; height: 36px; margin: 0 3px 6px 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .thumb:hover { border-color: var(--line-2); }
 .thumb.selected { border-color: var(--accent-line); }

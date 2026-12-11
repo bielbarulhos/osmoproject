@@ -35,7 +35,7 @@ O OSMO cria keyframes intermediários que seguem a curva. Ele não altera os key
 - **Salve as suas curvas** com o botão **+**. Para apagar uma, passe o mouse e clique no **×** (ele pede confirmação).
 - **Ferramentas:** inverter, espelhar, desfazer/refazer, copiar e colar curvas.
 - **Temas de cor**, **Hide presets** (mais espaço para a curva) e **Restore defaults** ficam no ícone de engrenagem.
-- **O painel se adapta ao tamanho:** botões e presets diminuem junto com a curva, e quando falta espaço eles ficam logo abaixo dela: é só rolar o painel para baixo.
+- **O painel se adapta ao tamanho:** o app inteiro aumenta e diminui por igual (curva, botões, presets e APPLY), cabendo sem precisar rolar. Em painéis muito pequenos, a área do meio rola de forma suave.
 - **Várias propriedades ou camadas sob o playhead:** o OSMO pergunta antes, mostrando cada camada com suas propriedades para você marcar ou desmarcar.
 
 ---

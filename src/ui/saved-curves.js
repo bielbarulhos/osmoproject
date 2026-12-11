@@ -122,8 +122,7 @@
 
   SavedCurves.prototype.render = function () {
     const self = this;
-    const k = this.scale || 1, box = Math.round(36 * k), m = Math.round(3 * k);
-    const st = ' style="width:' + box + "px;height:" + box + "px;margin:0 " + m + "px " + 2 * m + "px " + m + 'px"';
+    const k = this.scale || 1, st = "";     // box sizes come from OSMO.scale (main.js)
     let html = "";
     this.items.forEach(function (it) {
       const sel = it.id === self.current;

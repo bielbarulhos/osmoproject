@@ -52,67 +52,47 @@
     },
   };
 
-  // ---------------- layout: square graph that follows the panel size ----------------
+  // ---------------- layout: the whole panel scales as one piece ----------------
   let lastSide = 0;
   let lastMode = "";
   let lastK = 0;
   /*
-   * Curve square, action buttons and presets live in one scroll area (between
-   * the header and the APPLY bar, which always stay visible).
-   * - Uniform size: buttons and presets scale with the panel (factor k), so a
-   *   small panel makes everything smaller together with the curve.
-   * - Priority: the square gets the visible height first (up to COMFORT px);
-   *   buttons and presets come after it. When they do not fit, they are not
-   *   hidden: they sit below and the area scrolls, like a web page. Only when
-   *   everything fits does the square grow further, up to the width — so the
-   *   square never shrinks while the panel grows (no shaking on resize).
-   * All sizes are computed from fixed numbers, never measured from children:
-   * in Premiere such reads can be stale.
+   * Everything is designed at a base width of 300 px and multiplied by ONE
+   * factor k (OSMO.scale), so header, curve, buttons, presets and APPLY grow
+   * and shrink together. k is the largest value at which the whole panel
+   * fits both the width and the height, so normally nothing needs scrolling;
+   * only below the minimum size the middle area scrolls (smoothly).
+   * Computed from fixed numbers, never from measured children (in Premiere
+   * such reads can be stale, which made the panel shake while resizing).
    */
-  const MIN_GRAPH = 120, COMFORT = 240, HEADER = 34, BOTTOM = 46;
+  const BASE_W = 300, GRAPH = 200, K_MIN = 0.6, K_MAX = 1.6;
+  const HEADER = 34, BOTTOM = 47, STAGE_TOP = 6, TOOLBAR = 46, THUMB = 44, SAVED_PAD = 16;
+  // The presets area is BASE_W * k wide, so the number per row never changes
+  // with k (a row count that depends on k would make the panel jump).
+  const PER_ROW = Math.floor((BASE_W - 24) / THUMB);
+  function presetRows() {
+    return Math.ceil(((saved && saved.items ? saved.items.length : 0) + 1) / PER_ROW);
+  }
+  function baseHeight(rows) {
+    const presets = state.settings.hidePresets ? 0 : SAVED_PAD + rows * THUMB;
+    return HEADER + STAGE_TOP + GRAPH + 2 + TOOLBAR + presets + BOTTOM + 8;    // 8 = rounding margin
+  }
   function layout() {
     const app = $("app"), AW = app.clientWidth, AH = app.clientHeight;
     if (!AW || !AH) return;
-    const compact = AW < 330;
-    const width = AW < 250 ? "compact tiny" : compact ? "compact" : "";
-    const padX = compact ? 16 : 24;
-    const wanted = Math.max(MIN_GRAPH, Math.min(AW - padX, 560));   // square limited by width
-    const avail = AH - HEADER - BOTTOM - 8;                           // visible height of the scroll area
+    const fit = (rows) => Math.min(AW / BASE_W, AH / baseHeight(rows));
+    let k = fit(Math.min(2, presetRows()));          // presets: up to two rows kept in view
+    k = Math.round(Math.max(K_MIN, Math.min(K_MAX, k)) * 100) / 100;
 
-    // uniform size factor for buttons and presets
-    const k = Math.round(Math.max(0.65, Math.min(1, AW / 320, AH / 500)) * 100) / 100;
-    const btn = Math.round(26 * k), sepM = Math.round(6 * k);
-    const tbWidth = 8 * (btn + 2) + 2 * (1 + 2 * sepM) + 10;
-    const tbRows = tbWidth <= AW - padX ? 1 : 2;
-    const TB_H = tbRows * (btn + 4) + 4 + Math.round(8 * k);        // rows + padding/border + margin above
-    const box = Math.round(36 * k), m = Math.round(3 * k);
-    const thumbW = box + 2 + 2 * m, rowH = box + 2 + 2 * m;
-    const perRow = Math.max(1, Math.floor((AW - 24) / thumbW));
-    const presetRows = Math.ceil(((saved && saved.items ? saved.items.length : 0) + 1) / perRow);
-    const PRESETS_H = state.settings.hidePresets ? 0 : Math.min(presetRows, 2) * rowH + 16;
-
-    // 1. the square first, up to a comfortable size
-    let side = Math.min(wanted, Math.max(MIN_GRAPH, Math.min(COMFORT, avail)));
-    // 2. buttons and presets after it; 3. only if all of it fits, the square grows
-    const rest = avail - side - TB_H - PRESETS_H;
-    if (rest > 0) side = Math.min(wanted, side + rest);
-    side = Math.round(side);
-
-    const mode = (width + (state.settings.hidePresets ? " saved-hidden" : "")).trim();
+    const mode = state.settings.hidePresets ? "saved-hidden" : "";
     if (mode !== lastMode) { lastMode = mode; app.className = mode; }
     if (k !== lastK) {
       lastK = k;
-      const tb = $("stage").querySelector(".toolbar");
-      tb.style.marginTop = Math.round(8 * k) + "px";
-      tb.style.minHeight = (btn + 4) + "px";
-      Array.prototype.forEach.call(tb.querySelectorAll(".icon-btn"), function (b) {
-        b.style.width = btn + "px"; b.style.height = btn + "px";
-        const s = b.querySelector("svg");
-        if (s) { s.setAttribute("width", Math.round(14 * k)); s.setAttribute("height", Math.round(14 * k)); }
-      });
-      Array.prototype.forEach.call(tb.querySelectorAll(".sep"), function (s) { s.style.marginLeft = s.style.marginRight = sepM + "px"; });
+      OSMO.scale.apply(app, k);
+      $("saved").style.width = Math.round(BASE_W * k) + "px";
       if (saved) saved.setScale(k);
     }
+    const side = Math.round(GRAPH * k);
     if (side !== lastSide) {
       lastSide = side;
       const card = $("graphWrap");
@@ -121,6 +101,8 @@
     }
     graph.resize();
   }
+  /** Scale factor for content rendered after layout (popups, presets). */
+  function rescale(el) { if (lastK) OSMO.scale.apply(el, lastK); }
 
   // ---------------- status ----------------
   function setConnection(kind) {
@@ -201,6 +183,7 @@
       saved.setCurrent(state.curve);
       flash("Defaults restored");
     });
+    rescale($("settingsPanel"));
   }
   function closeOverlays() { $("settingsPanel").classList.add("hidden"); }
   function toggleSettings() {
@@ -229,7 +212,8 @@
       commitApply(chosen);
     }, hidePopover);
     const list = pop.querySelector(".plist");
-    if (list) list.style.maxHeight = Math.max(80, $("app").clientHeight - 150) + "px";
+    rescale(pop);
+    if (list) list.style.maxHeight = Math.max(80, $("app").clientHeight - Math.round(150 * (lastK || 1))) + "px";
     pop.classList.remove("hidden");
   }
 
@@ -303,7 +287,7 @@
     saved = new OSMO.SavedCurves({ container: $("saved"), onPick: (c) => setCurve(c, true) });
     saved.onAdd = function () { flash(saved.add(state.curve) ? "Curve saved" : "Already saved"); };
     const savedRender = saved.render.bind(saved);       // presets added/removed → row count may change
-    saved.render = function () { savedRender(); if (graph) layout(); };
+    saved.render = function () { savedRender(); rescale($("saved")); if (graph) layout(); };
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-cmd]"), function (n) {
       n.addEventListener("click", function () { const f = commands[n.getAttribute("data-cmd")]; if (f) f(); });
@@ -318,8 +302,9 @@
     let resizeTimer = null;
     const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 16); };
     window.addEventListener("resize", onResize);
+    OSMO.scale.smoothScroll($("scroller"));
     if (typeof root.ResizeObserver === "function") {
-      try { new root.ResizeObserver(onResize).observe($("stage")); } catch (e) { /* not available */ }
+      try { new root.ResizeObserver(onResize).observe($("app")); } catch (e) { /* not available */ }
     }
 
     saved.render();
