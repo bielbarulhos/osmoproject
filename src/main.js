@@ -66,7 +66,7 @@
    * such reads can be stale, which made the panel shake while resizing).
    */
   const BASE_W = 300, GRAPH = 200, K_MIN = 0.6, K_MAX = 1.6;
-  const HEADER = 34, BOTTOM = 47, STAGE_TOP = 6, TOOLBAR = 46, THUMB = 44, SAVED_PAD = 16;
+  const HEADER = 34, BOTTOM = 47, STAGE_TOP = 6, TOOLBAR = 36, THUMB = 32, SAVED_PAD = 12;
   // The presets area is BASE_W * k wide, so the number per row never changes
   // with k (a row count that depends on k would make the panel jump).
   const PER_ROW = Math.floor((BASE_W - 24) / THUMB);

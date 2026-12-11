@@ -9,7 +9,7 @@
   const C = OSMO.curve, S = OSMO.storage;
 
   const KEY = "curves";
-  const SIZE = 34;
+  const SIZE = 22;
   const MUTED = "#74747f";
   const SEED = [
     { x1: 0.42, y1: 0, x2: 0.58, y2: 1 },

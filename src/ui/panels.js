@@ -13,11 +13,14 @@
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+  // Settings building blocks: only divs with explicit flex rows (in Premiere,
+  // headings and inline spans did not lay out as rows).
   function closeHeader(title) {
-    return '<h3><span class="spacer">' + esc(title) + '</span><span class="btn small" data-act="close">Close</span></h3>';
+    return '<div class="ohead"><div class="otitle">' + esc(title) + '</div><div class="btn small" data-act="close">Close</div></div>';
   }
-  function check(on, act) {
-    return '<span class="check' + (on ? " on" : "") + '" data-act="' + act + '"></span>';
+  function sec(title) { return '<div class="osec">' + esc(title) + "</div>"; }
+  function line(on, text, act) {
+    return '<div class="line" data-act="' + act + '"><div class="check' + (on ? " on" : "") + '"></div><div class="ltext">' + esc(text) + "</div></div>";
   }
   function wire(el, handlers) {
     Array.prototype.forEach.call(el.querySelectorAll("[data-act]"), function (n) {
@@ -29,24 +32,24 @@
   function renderSettings(el, s, onChange, onClose, onRestore) {
     el.innerHTML =
       closeHeader("Settings") +
-      "<h5>THEME</h5>" +
+      sec("THEME") +
       '<div class="swatches">' + Object.keys(THEMES).map((k) =>
-        '<span class="swatch' + (s.theme === k ? " selected" : "") + '" title="' + k + '" data-act="theme:' + k + '" style="background:' + THEMES[k] + '"></span>').join("") + "</div>" +
-      "<h5>APPLY</h5>" +
-      '<div class="line">' + check(s.autoApplySingle, "auto") + '<span class="grow">Apply directly when there is only one property</span></div>' +
-      "<h5>PANEL</h5>" +
-      '<div class="line">' + check(s.hidePresets, "hidePresets") + '<span class="grow">Hide presets (more room for the curve)</span></div>' +
-      "<h5>ABOUT</h5>" +
-      '<div class="note">OSMO PROJECT 1.0.4 · free & open source (MIT)</div>' +
-      '<div class="line"><span class="btn small" data-act="reset">Restore defaults</span></div>';
+        '<div class="swatch' + (s.theme === k ? " selected" : "") + '" title="' + k + '" data-act="theme:' + k + '" style="background:' + THEMES[k] + '"></div>').join("") + "</div>" +
+      sec("APPLY") +
+      line(s.autoApplySingle, "Apply directly when there is only one property", "auto") +
+      sec("PANEL") +
+      line(s.hidePresets, "Hide presets (more room for the curve)", "hidePresets") +
+      sec("ABOUT") +
+      '<div class="note">OSMO PROJECT 1.0.5 · free & open source (MIT)</div>' +
+      '<div class="orow"><div class="btn small" data-act="reset">Restore defaults</div></div>';
     // Diagnostics first, so they are visible without scrolling.
     const debug = !!(OSMO.config && OSMO.config.debug);
     const lines = OSMO.keyframes ? OSMO.keyframes.log.filter((l) => !/^read /.test(l)) : [];
-    if (debug) el.innerHTML = el.innerHTML.replace("<h5>THEME</h5>",
+    if (debug) el.innerHTML = el.innerHTML.replace(sec("THEME"),
       (lines.length
-        ? "<h5>LAST APPLY</h5>" + '<div class="log">' + esc(lines.slice(-12).join("\n")) + "</div>"
-        : '<h5>LAST APPLY</h5><div class="note">Click APPLY once, then open Settings again.</div>') +
-      "<h5>THEME</h5>");
+        ? sec("LAST APPLY") + '<div class="log">' + esc(lines.slice(-12).join("\n")) + "</div>"
+        : sec("LAST APPLY") + '<div class="note">Click APPLY once, then open Settings again.</div>') +
+      sec("THEME"));
     const h = {
       close: onClose,
       auto: () => onChange({ autoApplySingle: !s.autoApplySingle }),
