@@ -1,6 +1,6 @@
 /*
  * OSMO PROJECT — build configuration.
- * debug: true  → development (shows the LAST APPLY diagnostics in Settings).
+ * debug: true  → development (header button opens the LAST APPLY diagnostics).
  * tools/build-release.ps1 sets it to false in the clean release copy.
  */
 (function (root) {

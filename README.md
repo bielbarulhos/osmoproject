@@ -27,15 +27,14 @@ Pronto. Não precisa de conta, de login nem de nenhum programa extra.
 
 1. Na timeline, selecione um clipe que tenha **dois keyframes** numa propriedade (Position, Scale, Opacity…).
 2. Escolha uma curva na fileira de baixo ou arraste as alças no gráfico.
-3. Clique em **APPLY**.
+3. Clique no botão azul com a setinha (**▶**, Apply).
 
-O OSMO cria keyframes intermediários que seguem a curva. Ele não altera os keyframes do início e do fim, nem nada antes ou depois deles. Cada APPLY é desfeito com **um único Ctrl+Z**.
+O OSMO cria keyframes intermediários que seguem a curva. Ele não altera os keyframes do início e do fim, nem nada antes ou depois deles. Cada aplicação é desfeita com **um único Ctrl+Z**.
 
 - **Presets prontos:** Bounce, Speed Ramp e curvas clássicas de ease.
-- **Salve as suas curvas** com o botão **+**. Para apagar uma, passe o mouse e clique no **×** (ele pede confirmação).
+- **Salve as suas curvas** com o botão **+**. Para apagar, clique no **lápis**, marque as curvas que quer remover e clique na **lixeira vermelha**. Clique no lápis de novo para sair sem apagar.
 - **Ferramentas:** inverter, espelhar, desfazer/refazer, copiar e colar curvas.
-- **Temas de cor**, **Hide presets** (mais espaço para a curva) e **Restore defaults** ficam no ícone de engrenagem.
-- **O painel se adapta ao tamanho:** o app inteiro aumenta e diminui por igual (curva, botões, presets e APPLY), cabendo sem precisar rolar. Em painéis muito pequenos, a área do meio rola de forma suave.
+- **O painel se adapta ao tamanho:** o app inteiro aumenta e diminui por igual (curva, botões, presets e o botão de aplicar), cabendo sem precisar rolar. Em painéis muito pequenos, a área do meio rola de forma suave.
 - **Várias propriedades ou camadas sob o playhead:** o OSMO pergunta antes, mostrando cada camada com suas propriedades para você marcar ou desmarcar.
 
 ---
@@ -52,7 +51,7 @@ Código aberto em JavaScript, HTML e CSS puros, sem dependências. Licença **MI
 
 **Install:** download the `.ccx` from **[Releases](../../releases/latest)**, double-click it (Creative Cloud installs it), then open **Window → UXP Plugins → OSMO PROJECT** in Premiere Pro (25.6+).
 
-**Use:** select a clip with two keyframes on a property, pick or shape a curve, click **APPLY**. Start/end keyframes are never changed; one Ctrl+Z undoes it.
+**Use:** select a clip with two keyframes on a property, pick or shape a curve, click the blue **▶** (Apply) button. Start/end keyframes are never changed; one Ctrl+Z undoes it.
 
 No account, no network, no telemetry. MIT license.
 

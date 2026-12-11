@@ -1,63 +1,34 @@
 /*
- * OSMO PROJECT — Settings overlay and the minimal Apply popover. Built on demand only.
+ * OSMO PROJECT — Apply confirmation popover and the developer-only diagnostics overlay.
  */
 (function (root) {
   "use strict";
   const OSMO = root.OSMO;
 
-  const THEMES = {
-    blue: "#3b82f6", purple: "#8b5cf6", cyan: "#06b6d4",
-    green: "#22c55e", yellow: "#facc15", orange: "#f97316", pink: "#ec4899",
-  };
-
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
-  // Settings building blocks: only divs with explicit flex rows (in Premiere,
+  // Overlay building blocks: only divs with explicit flex rows (in Premiere,
   // headings and inline spans did not lay out as rows).
   function closeHeader(title) {
     return '<div class="ohead"><div class="otitle">' + esc(title) + '</div><div class="btn small" data-act="close">Close</div></div>';
   }
   function sec(title) { return '<div class="osec">' + esc(title) + "</div>"; }
-  function line(on, text, act) {
-    return '<div class="line" data-act="' + act + '"><div class="check' + (on ? " on" : "") + '"></div><div class="ltext">' + esc(text) + "</div></div>";
-  }
   function wire(el, handlers) {
     Array.prototype.forEach.call(el.querySelectorAll("[data-act]"), function (n) {
       n.addEventListener("click", function () { const h = handlers[n.getAttribute("data-act")]; if (h) h(n); });
     });
   }
 
-  // ---------------- Settings ----------------
-  function renderSettings(el, s, onChange, onClose, onRestore) {
-    el.innerHTML =
-      closeHeader("Settings") +
-      sec("THEME") +
-      '<div class="swatches">' + Object.keys(THEMES).map((k) =>
-        '<div class="swatch' + (s.theme === k ? " selected" : "") + '" title="' + k + '" data-act="theme:' + k + '" style="background:' + THEMES[k] + '"></div>').join("") + "</div>" +
-      sec("APPLY") +
-      line(s.autoApplySingle, "Apply directly when there is only one property", "auto") +
-      sec("PANEL") +
-      line(s.hidePresets, "Hide presets (more room for the curve)", "hidePresets") +
-      sec("ABOUT") +
-      '<div class="note">OSMO PROJECT 1.0.5 · free & open source (MIT)</div>' +
-      '<div class="orow"><div class="btn small" data-act="reset">Restore defaults</div></div>';
-    // Diagnostics first, so they are visible without scrolling.
-    const debug = !!(OSMO.config && OSMO.config.debug);
+  // ---------------- Diagnostics (developer builds only) ----------------
+  /** LAST APPLY log: what the last Apply wrote. Shown only when config.debug is on. */
+  function renderDiagnostics(el, onClose) {
     const lines = OSMO.keyframes ? OSMO.keyframes.log.filter((l) => !/^read /.test(l)) : [];
-    if (debug) el.innerHTML = el.innerHTML.replace(sec("THEME"),
+    el.innerHTML = closeHeader("Diagnostics") + sec("LAST APPLY") +
       (lines.length
-        ? sec("LAST APPLY") + '<div class="log">' + esc(lines.slice(-12).join("\n")) + "</div>"
-        : sec("LAST APPLY") + '<div class="note">Click APPLY once, then open Settings again.</div>') +
-      sec("THEME"));
-    const h = {
-      close: onClose,
-      auto: () => onChange({ autoApplySingle: !s.autoApplySingle }),
-      hidePresets: () => onChange({ hidePresets: !s.hidePresets }),
-      reset: () => { onChange(Object.assign({}, OSMO.storage.DEFAULT_SETTINGS)); if (onRestore) onRestore(); },
-    };
-    Object.keys(THEMES).forEach((k) => { h["theme:" + k] = () => onChange({ theme: k }); });
-    wire(el, h);
+        ? '<div class="log">' + esc(lines.slice(-12).join("\n")) + "</div>"
+        : '<div class="note">Click APPLY once, then open this again.</div>');
+    wire(el, { close: onClose });
   }
 
   // ---------------- Apply ----------------
@@ -160,5 +131,5 @@
     paint();
   }
 
-  OSMO.panels = { THEMES, esc, renderSettings, collectTargets, renderApplyPopover };
+  OSMO.panels = { esc, renderDiagnostics, collectTargets, renderApplyPopover };
 })(typeof globalThis !== "undefined" ? globalThis : this);

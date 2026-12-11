@@ -12,13 +12,5 @@
     try { root.localStorage && root.localStorage.setItem(PREFIX + key, JSON.stringify(value)); return true; }
     catch (e) { return false; }
   }
-  const DEFAULT_SETTINGS = Object.freeze({
-    theme: "blue",
-    autoApplySingle: true,
-    hidePresets: false,
-  });
-  function loadSettings() { return Object.assign({}, DEFAULT_SETTINGS, get("settings", {})); }
-  function saveSettings(s) { return set("settings", s); }
-
-  (root.OSMO = root.OSMO || {}).storage = { get, set, DEFAULT_SETTINGS, loadSettings, saveSettings };
+  (root.OSMO = root.OSMO || {}).storage = { get, set };
 })(typeof globalThis !== "undefined" ? globalThis : this);

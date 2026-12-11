@@ -2,21 +2,15 @@
  * UXP notes: no CSS transitions/animations, no reliance on `gap`, no heavy shadows/filters. */
 
 body { --on-accent: #ffffff; }
-.theme-purple { --accent: #8b5cf6; --accent-line: #5b3fa3; }
 .theme-blue   { --accent: #3b82f6; --accent-line: #2c5aa8; }
-.theme-cyan   { --accent: #06b6d4; --accent-line: #0a7a8f; }
-.theme-green  { --accent: #22c55e; --accent-line: #198a45; }
-.theme-orange { --accent: #f97316; --accent-line: #a85013; }
-.theme-pink   { --accent: #ec4899; --accent-line: #a3336b; }
-.theme-yellow { --accent: #facc15; --accent-line: #a38412; --on-accent: #1a1a1a; }
 
-/* Background follows Premiere's own panel color (UXP host theme variable),
- * falling back to Premiere's default dark grey. Surfaces are DARKER than the
- * background so the graph card and controls stand out, like inset wells. */
+/* Fixed panel background #1D1D1D. Surfaces are DARKER than the
+ * background so the graph card and controls stand out, like inset wells;
+ * popups are a little lighter. */
 body {
-  --bg: var(--uxp-host-background-color, #232323);
+  --bg: #1d1d1d;
   --surface: #18181b;
-  --surface-2: #1d1d21;
+  --surface-2: #26262b;
   --surface-3: #303036;
   --line: #2f2f35;
   --line-2: #3d3d45;
@@ -61,29 +55,32 @@ body {
 .toolbar { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; min-height: 32px; max-width: 100%; margin-top: 8px; padding: 2px 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; flex-shrink: 0; }
 
 /* ---- sizes: every px size below is the BASE size; src/ui/scale.js multiplies them by one factor ---- */
-#app.saved-hidden .saved { display: none; }
 
 /* ---- saved curves ---- */
 .saved { box-sizing: border-box; align-self: center; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 10px 12px 6px 12px; flex-shrink: 0; }
 .thumb { position: relative; width: 36px; height: 36px; margin: 0 3px 6px 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .thumb:hover { border-color: var(--line-2); }
 .thumb.selected { border-color: var(--accent-line); }
-.thumb.confirm { border-color: #c2414f; background: #2a1519; color: #f2a7b0; font-size: 9px; font-weight: 700; letter-spacing: 0.2px; }
 .thumb.add { border-style: dashed; color: var(--muted); font-size: 16px; }
 .thumb.add:hover { color: var(--text-2); }
-.del { display: none; position: absolute; right: -5px; top: -5px; width: 14px; height: 14px; border-radius: 7px; background: var(--surface-3); border: 1px solid var(--line-2); color: var(--text-2); font-size: 10px; align-items: center; justify-content: center; }
-.thumb:hover .del { display: flex; }
-.del:hover { background: #4a2a2e; color: #fff; }
+.thumb.tool { border-style: solid; }
+.thumb.tool.on { border-color: var(--accent-line); }
+.thumb.trash { background: #c2414f; border-color: #c2414f; }
+.thumb.trash:hover { background: #d4505e; border-color: #d4505e; }
+.thumb.trash.off { opacity: 0.35; cursor: default; }
+.thumb.editing { opacity: 0.75; }
+.thumb.marked { opacity: 1; border-color: #e5484d; background: #2a1519; }
 
 /* ---- bottom bar ---- */
 .bottombar { display: flex; flex-direction: row; align-items: center; height: 46px; padding: 0 12px; border-top: 1px solid var(--line); flex-shrink: 0; }
 .selinfo { flex: 1; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; margin-right: 8px; }
 .btn { display: flex; flex-direction: row; align-items: center; padding: 5px 12px; border-radius: 6px; background: var(--surface-3); color: var(--text); cursor: pointer; margin-left: 6px; font-size: 12px; border: 1px solid var(--line-2); }
 .btn:hover { border-color: #4a4a58; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 12px; letter-spacing: 2.4px; padding: 8px 20px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); padding: 7px 16px; justify-content: center; }
+.btn.primary:hover { background: #4b8ef7; border-color: #4b8ef7; }
 .overlay .log { font-family: Consolas, monospace; font-weight: 400; font-size: 10px; letter-spacing: 0; color: var(--text-2); white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 .tip { position: absolute; z-index: 60; background: #24242b; border: 1px solid var(--line-2); color: var(--text); font-size: 11px; padding: 5px 9px; border-radius: 6px; white-space: nowrap; }
-.btn.primary svg { margin-right: 7px; }
+
 .btn.small { padding: 3px 10px; font-size: 11px; }
 .btn.disabled { opacity: 0.4; }
 

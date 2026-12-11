@@ -10,7 +10,7 @@
   const state = {
     curve: C.clone(C.DEFAULT_CURVE),
     history: new C.History(100),
-    settings: S.loadSettings(),
+
     inspection: null,
     inspectToken: 0,
     initialized: false,
@@ -71,10 +71,10 @@
   // with k (a row count that depends on k would make the panel jump).
   const PER_ROW = Math.floor((BASE_W - 24) / THUMB);
   function presetRows() {
-    return Math.ceil(((saved && saved.items ? saved.items.length : 0) + 1) / PER_ROW);
+    return Math.ceil(((saved && saved.items ? saved.items.length : 0) + 2) / PER_ROW);    // + the "+" and pencil tiles
   }
   function baseHeight(rows) {
-    const presets = state.settings.hidePresets ? 0 : SAVED_PAD + rows * THUMB;
+    const presets = SAVED_PAD + rows * THUMB;
     return HEADER + STAGE_TOP + GRAPH + 2 + TOOLBAR + presets + BOTTOM + 8;    // 8 = rounding margin
   }
   function layout() {
@@ -84,7 +84,7 @@
     let k = fit(Math.min(2, presetRows()));          // presets: up to two rows kept in view
     k = Math.round(Math.max(K_MIN, Math.min(K_MAX, k)) * 100) / 100;
 
-    const mode = state.settings.hidePresets ? "saved-hidden" : "";
+    const mode = "";
     if (mode !== lastMode) { lastMode = mode; app.className = mode; }
     if (k !== lastK) {
       lastK = k;
@@ -163,32 +163,24 @@
   }
 
   // ---------------- overlays ----------------
-  function applySettings(patch) {
-    Object.assign(state.settings, patch);
-    S.saveSettings(state.settings);
-    const accent = panels.THEMES[state.settings.theme] || panels.THEMES.blue;
-    const applyIcon = document.querySelector("#btnApply svg path");     // dark icon on light accents (yellow)
-    if (applyIcon) applyIcon.setAttribute("fill", state.settings.theme === "yellow" ? "#1a1a1a" : "#ffffff");
-    document.body.className = "theme-" + state.settings.theme;
-    const logo = document.querySelector(".logo path");
-    if (logo) logo.setAttribute("stroke", accent);
-    graph.setAccent(accent);
-    saved.setColor(accent);
-    if ("hidePresets" in patch) layout();           // the curve square takes the freed space
-    if (!$("settingsPanel").classList.contains("hidden")) renderSettings();
+  // No settings any more: one blue accent, presets always shown, a single
+  // easable property is applied directly. The only overlay is the LAST APPLY
+  // diagnostics, and it exists in developer builds only (config.debug).
+  const ACCENT = "#3b82f6";
+  const DEBUG = !!(OSMO.config && OSMO.config.debug);
+  function applyTheme() {
+    document.body.className = "theme-blue";
+    graph.setAccent(ACCENT);
+    saved.setColor(ACCENT);
   }
-  function renderSettings() {
-    panels.renderSettings($("settingsPanel"), state.settings, applySettings, closeOverlays, function () {
-      saved.restorePresets();                       // Bounce + Speed Ramp come back
-      saved.setCurrent(state.curve);
-      flash("Defaults restored");
-    });
+  function renderDiagnostics() {
+    panels.renderDiagnostics($("settingsPanel"), closeOverlays);
     rescale($("settingsPanel"));
   }
-  function closeOverlays() { $("settingsPanel").classList.add("hidden"); }
-  function toggleSettings() {
+  function closeOverlays() { const el = $("settingsPanel"); if (el) el.classList.add("hidden"); }
+  function toggleDiagnostics() {
     const el = $("settingsPanel");
-    if (el.classList.contains("hidden")) { renderSettings(); el.classList.remove("hidden"); } else closeOverlays();
+    if (el.classList.contains("hidden")) { renderDiagnostics(); el.classList.remove("hidden"); } else closeOverlays();
   }
 
   // ---------------- apply ----------------
@@ -202,8 +194,8 @@
     const targets = panels.collectTargets(insp, state.curve);
     const ready = targets.filter((t) => t.ok);
     if (!ready.length) { flash(insp && insp.status === "ok" && insp.clips.length ? "Put the playhead between two keyframes" : "Select a clip"); return; }
-    // Only one property can be eased: no question (unless the setting is off).
-    if (ready.length === 1 && state.settings.autoApplySingle) { commitApply(ready); return; }
+    // Only one property can be eased: no question.
+    if (ready.length === 1) { commitApply(ready); return; }
     // More than one property or clip under the playhead: ask, per clip → property.
     const clipCount = insp && insp.clips ? insp.clips.length : 0;
     const pop = $("popover");
@@ -286,13 +278,15 @@
     });
     saved = new OSMO.SavedCurves({ container: $("saved"), onPick: (c) => setCurve(c, true) });
     saved.onAdd = function () { flash(saved.add(state.curve) ? "Curve saved" : "Already saved"); };
+    saved.onDeleted = function (n) { flash(n === 1 ? "1 curve deleted" : n + " curves deleted"); };
     const savedRender = saved.render.bind(saved);       // presets added/removed → row count may change
     saved.render = function () { savedRender(); rescale($("saved")); if (graph) layout(); };
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-cmd]"), function (n) {
       n.addEventListener("click", function () { const f = commands[n.getAttribute("data-cmd")]; if (f) f(); });
     });
-    $("btnSettings").addEventListener("click", toggleSettings);
+    if (DEBUG) $("btnSettings").addEventListener("click", toggleDiagnostics);
+    else ["btnSettings", "settingsPanel"].forEach(function (id) { const n = $(id); if (n) n.parentNode.removeChild(n); });
     $("btnApply").addEventListener("click", onApply);
     document.addEventListener("mousedown", function (e) {
       const pop = $("popover");
@@ -308,7 +302,7 @@
     }
 
     saved.render();
-    applySettings({});
+    applyTheme();
     setCurve(state.curve, false);
     layout();
     setTimeout(layout, 60);
