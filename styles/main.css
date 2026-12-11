@@ -1,0 +1,117 @@
+/* OSMO PROJECT — panel styles.
+ * UXP notes: no CSS transitions/animations, no reliance on `gap`, no heavy shadows/filters. */
+
+body { --on-accent: #ffffff; }
+.theme-purple { --accent: #8b5cf6; --accent-line: #5b3fa3; }
+.theme-blue   { --accent: #3b82f6; --accent-line: #2c5aa8; }
+.theme-cyan   { --accent: #06b6d4; --accent-line: #0a7a8f; }
+.theme-green  { --accent: #22c55e; --accent-line: #198a45; }
+.theme-orange { --accent: #f97316; --accent-line: #a85013; }
+.theme-pink   { --accent: #ec4899; --accent-line: #a3336b; }
+.theme-yellow { --accent: #facc15; --accent-line: #a38412; --on-accent: #1a1a1a; }
+
+/* Background follows Premiere's own panel color (UXP host theme variable),
+ * falling back to Premiere's default dark grey. Surfaces are DARKER than the
+ * background so the graph card and controls stand out, like inset wells. */
+body {
+  --bg: var(--uxp-host-background-color, #232323);
+  --surface: #18181b;
+  --surface-2: #1d1d21;
+  --surface-3: #303036;
+  --line: #2f2f35;
+  --line-2: #3d3d45;
+  --text: #f0f0f4;
+  --text-2: #b6b6c2;
+  --muted: #8a8a96;
+}
+
+html, body { margin: 0; padding: 0; height: 100%; }
+/* Plus Jakarta Sans (OFL), then Segoe UI Variable Display (ships with Windows 11). */
+body {
+  background: var(--bg); color: var(--text);
+  font-family: "Plus Jakarta Sans", "Segoe UI Variable Display", "Segoe UI", -apple-system, sans-serif;
+  font-weight: 600; font-size: 12px; letter-spacing: 0.2px; overflow: hidden;
+}
+
+#app { display: flex; flex-direction: column; height: 100%; position: relative; }
+.hidden { display: none !important; }
+.spacer { flex: 1; }
+
+/* ---- header ---- */
+.header { display: flex; flex-direction: row; align-items: center; height: 34px; padding: 0 8px 0 12px; flex-shrink: 0; }
+.logo { margin-right: 8px; }
+.brand { font-size: 12px; letter-spacing: 2.4px; display: flex; flex-direction: row; }
+.brand b { color: var(--text); font-weight: 800; margin-right: 5px; }
+.brand span { color: var(--muted); }
+.dot { width: 6px; height: 6px; border-radius: 3px; background: #55555f; margin-right: 8px; }
+.dot.on { background: #22c55e; }
+.dot.err { background: #ef4444; }
+
+/* ---- icon buttons ---- */
+.icon-btn { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; margin: 0 1px; }
+.icon-btn:hover { background: var(--surface-3); }
+.icon-btn.disabled { opacity: 0.3; }
+.sep { width: 1px; height: 14px; background: var(--line-2); margin: 0 6px; }
+
+/* ---- stage ---- */
+.stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 12px; }
+.graph-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.graph-svg { position: absolute; left: 0; top: 0; }
+.toolbar { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; min-height: 32px; max-width: 100%; margin-top: 8px; padding: 2px 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; flex-shrink: 0; }
+
+/* ---- adaptive sizes (classes set by layout() from the panel width) ---- */
+#app.compact .icon-btn { width: 22px; height: 24px; margin: 0; }
+#app.compact .sep { margin: 0 3px; }
+#app.compact .stage { padding: 0 8px; }
+#app.compact .thumb { width: 30px; height: 30px; margin: 0 2px 5px 2px; }
+#app.compact .bottombar { padding: 0 8px; }
+#app.compact .btn.primary { padding: 7px 12px; letter-spacing: 1.6px; }
+#app.compact .header { padding: 0 6px 0 8px; }
+#app.tiny .brand span { display: none; }
+#app.tiny .selinfo { display: none; }
+#app.tiny .bottombar { justify-content: center; }
+#app.tiny .sep { display: none; }
+
+/* ---- saved curves ---- */
+.saved { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 10px 12px 6px 12px; flex-shrink: 0; overflow-y: auto; max-height: 92px; }
+.thumb { position: relative; width: 36px; height: 36px; margin: 0 3px 6px 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.thumb:hover { border-color: var(--line-2); }
+.thumb.selected { border-color: var(--accent-line); }
+.thumb.confirm { border-color: #c2414f; background: #2a1519; color: #f2a7b0; font-size: 9px; font-weight: 700; letter-spacing: 0.2px; }
+.thumb.add { border-style: dashed; color: var(--muted); font-size: 16px; }
+.thumb.add:hover { color: var(--text-2); }
+.del { display: none; position: absolute; right: -5px; top: -5px; width: 14px; height: 14px; border-radius: 7px; background: var(--surface-3); border: 1px solid var(--line-2); color: var(--text-2); font-size: 10px; align-items: center; justify-content: center; }
+.thumb:hover .del { display: flex; }
+.del:hover { background: #4a2a2e; color: #fff; }
+
+/* ---- bottom bar ---- */
+.bottombar { display: flex; flex-direction: row; align-items: center; height: 46px; padding: 0 12px; border-top: 1px solid var(--line); flex-shrink: 0; }
+.selinfo { flex: 1; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; margin-right: 8px; }
+.btn { display: flex; flex-direction: row; align-items: center; padding: 5px 12px; border-radius: 6px; background: var(--surface-3); color: var(--text); cursor: pointer; margin-left: 6px; font-size: 12px; border: 1px solid var(--line-2); }
+.btn:hover { border-color: #4a4a58; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 12px; letter-spacing: 2.4px; padding: 8px 20px; }
+.overlay .log { font-family: Consolas, monospace; font-weight: 400; font-size: 10px; letter-spacing: 0; color: var(--text-2); white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.tip { position: absolute; z-index: 60; background: #24242b; border: 1px solid var(--line-2); color: var(--text); font-size: 11px; padding: 5px 9px; border-radius: 6px; white-space: nowrap; }
+.btn.primary svg { margin-right: 7px; }
+.btn.small { padding: 3px 10px; font-size: 11px; }
+.btn.disabled { opacity: 0.4; }
+
+/* ---- apply popover (minimal) ---- */
+.popover { position: absolute; right: 12px; bottom: 52px; min-width: 170px; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px 10px 10px; z-index: 40; }
+.popover .row { display: flex; flex-direction: row; align-items: center; padding: 5px 0; font-size: 12px; cursor: pointer; }
+.popover .row.off { opacity: 0.4; cursor: default; }
+.popover .actions { display: flex; flex-direction: row; justify-content: flex-end; margin-top: 6px; }
+
+/* ---- overlays (settings / tools) ---- */
+.overlay { position: absolute; left: 0; right: 0; top: 34px; bottom: 0; background: var(--bg); z-index: 20; padding: 8px 14px; overflow-y: auto; }
+.overlay h3 { font-size: 12px; margin: 0 0 6px 0; display: flex; flex-direction: row; align-items: center; }
+.overlay h5 { font-size: 9px; letter-spacing: 1.2px; color: var(--muted); margin: 16px 0 6px 0; font-weight: 600; }
+.overlay .line { display: flex; flex-direction: row; align-items: center; padding: 4px 0; font-size: 11px; }
+.overlay .line .grow { flex: 1; }
+.overlay .note { color: var(--muted); font-size: 11px; margin: 4px 0; }
+.swatches { display: flex; flex-direction: row; }
+.swatch { width: 20px; height: 20px; border-radius: 10px; margin-right: 10px; cursor: pointer; border: 2px solid transparent; }
+.swatch.selected { border-color: #fff; }
+.check { width: 14px; height: 14px; border-radius: 4px; border: 1px solid #55555f; margin-right: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.check.on { background: var(--accent); border-color: var(--accent); }
+.check.on::after { content: ""; width: 6px; height: 6px; background: var(--on-accent); border-radius: 1px; }

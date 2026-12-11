@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>OSMO PROJECT — core tests</title>
+  <style>
+    body { font: 13px/1.5 Segoe UI, sans-serif; background: #141418; color: #ddd; padding: 16px; }
+    .ok { color: #4ade80; } .fail { color: #f87171; } h1 { font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>OSMO PROJECT — core tests</h1>
+  <div id="summary"></div>
+  <ul id="list"></ul>
+  <script src="../src/core/bezier.js"></script>
+  <script src="../src/core/easing-functions.js"></script>
+  <script src="../src/core/curve-engine.js"></script>
+  <script src="../src/core/sampling-engine.js"></script>
+  <script src="../src/premiere/keyframe-manager.js"></script>
+  <script src="../src/premiere/selection-manager.js"></script>
+  <script src="core-tests.js"></script>
+  <script>
+    const r = window.OSMO_TEST_RESULTS || [];
+    const failed = r.filter((x) => !x.ok);
+    document.getElementById("summary").innerHTML =
+      '<b class="' + (failed.length ? "fail" : "ok") + '">' + (r.length - failed.length) + " / " + r.length + " passed</b>";
+    document.getElementById("list").innerHTML = r.map((x) =>
+      '<li class="' + (x.ok ? "ok" : "fail") + '">' + (x.ok ? "✓ " : "✗ ") + x.name + (x.msg ? " — " + x.msg : "") + "</li>").join("");
+    document.title = (failed.length ? "FAIL " : "PASS ") + document.title;
+  </script>
+</body>
+</html>

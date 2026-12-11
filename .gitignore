@@ -1,0 +1,9 @@
+# build output (the .ccx goes to GitHub Releases, not the repo)
+dist/
+*.ccx
+
+# local tools / editor
+.claude/
+.vscode/
+Thumbs.db
+desktop.ini
