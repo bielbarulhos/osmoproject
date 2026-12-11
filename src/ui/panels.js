@@ -37,7 +37,7 @@
       "<h5>PANEL</h5>" +
       '<div class="line">' + check(s.hidePresets, "hidePresets") + '<span class="grow">Hide presets (more room for the curve)</span></div>' +
       "<h5>ABOUT</h5>" +
-      '<div class="note">OSMO PROJECT 1.0.2 · free & open source (MIT)</div>' +
+      '<div class="note">OSMO PROJECT 1.0.3 · free & open source (MIT)</div>' +
       '<div class="line"><span class="btn small" data-act="reset">Restore defaults</span></div>';
     // Diagnostics first, so they are visible without scrolling.
     const debug = !!(OSMO.config && OSMO.config.debug);
@@ -92,27 +92,69 @@
   }
 
   /** Minimal popover: the detected properties (checkboxes) and OK. Click outside cancels. */
-  function renderApplyPopover(el, targets, multipleClips, onConfirm) {
+  /**
+   * Confirmation when the playhead sits inside a segment on more than one
+   * property or clip: clips (layers) with their properties nested below,
+   * e.g. "Adjustment Layer › Scale (Motion)". A clip's box toggles all its
+   * properties. Properties that cannot be eased are listed greyed out, with
+   * the reason on hover.
+   */
+  function renderApplyPopover(el, targets, multipleClips, onConfirm, onCancel) {
     const ready = targets.filter((t) => t.ok);
     const chosen = {};
     ready.forEach((t) => { chosen[t.id] = true; });
-    let html = "";
+    const groups = [];
     targets.forEach(function (t) {
-      const name = (multipleClips ? esc(t.clip) + " › " : "") + esc(t.label);
-      html += '<div class="row' + (t.ok ? "" : " off") + '"' + (t.ok ? ' data-act="t:' + t.id + '"' : ' title="' + esc(t.note) + '"') + ">" +
-        '<span class="check' + (t.ok ? " on" : "") + '"></span><span>' + name + "</span></div>";
+      let g = groups.find((x) => x.clip === t.clip);
+      if (!g) { g = { clip: t.clip, items: [] }; groups.push(g); }
+      g.items.push(t);
     });
-    html += '<div class="actions"><span class="btn small primary" data-act="ok">OK</span></div>';
+    const label = (t) => esc(t.label) + (t.component && t.component !== t.label ? ' <span class="dim">(' + esc(t.component) + ")</span>" : "");
+    let html = '<div class="ptitle">Apply curve to ' + ready.length + (ready.length === 1 ? " property" : " properties") + "?</div>" +
+      '<div class="plist">';
+    groups.forEach(function (g, gi) {
+      const okItems = g.items.filter((t) => t.ok);
+      html += '<div class="row clip' + (okItems.length ? "" : " off") + '"' + (okItems.length ? ' data-act="g:' + gi + '"' : "") + ">" +
+        '<span class="check' + (okItems.length ? " on" : "") + '" data-g="' + gi + '"></span><span class="grow">' + esc(g.clip) + "</span></div>";
+      g.items.forEach(function (t) {
+        html += '<div class="row prop' + (t.ok ? "" : " off") + '"' + (t.ok ? ' data-act="t:' + t.id + '"' : ' title="' + esc(t.note) + '"') + ">" +
+          '<span class="check' + (t.ok ? " on" : "") + '" data-t="' + t.id + '"></span><span class="grow">' + label(t) + "</span></div>";
+      });
+    });
+    html += "</div>" +
+      '<div class="actions"><span class="btn small" data-act="cancel">Cancel</span><span class="btn small primary" data-act="ok">OK</span></div>';
     el.innerHTML = html;
-    const h = { ok: () => onConfirm(ready.filter((t) => chosen[t.id])) };
-    ready.forEach(function (t) {
-      h["t:" + t.id] = function (row) {
-        chosen[t.id] = !chosen[t.id];
-        const box = row.querySelector(".check");
-        if (chosen[t.id]) box.classList.add("on"); else box.classList.remove("on");
+
+    const paint = function () {
+      ready.forEach(function (t) {
+        const b = el.querySelector('[data-t="' + t.id + '"]');
+        if (b) { if (chosen[t.id]) b.classList.add("on"); else b.classList.remove("on"); }
+      });
+      groups.forEach(function (g, gi) {
+        const okItems = g.items.filter((t) => t.ok), b = el.querySelector('[data-g="' + gi + '"]');
+        if (!b || !okItems.length) return;
+        const n = okItems.filter((t) => chosen[t.id]).length;
+        b.classList.remove("on", "part");
+        if (n === okItems.length) b.classList.add("on"); else if (n) b.classList.add("part");
+      });
+      const okBtn = el.querySelector('[data-act="ok"]');
+      if (okBtn) { if (ready.some((t) => chosen[t.id])) okBtn.classList.remove("disabled"); else okBtn.classList.add("disabled"); }
+    };
+    const h = {
+      ok: () => { const sel = ready.filter((t) => chosen[t.id]); if (sel.length) onConfirm(sel); },
+      cancel: () => { if (onCancel) onCancel(); },
+    };
+    groups.forEach(function (g, gi) {
+      const okItems = g.items.filter((t) => t.ok);
+      h["g:" + gi] = function () {
+        const all = okItems.every((t) => chosen[t.id]);
+        okItems.forEach((t) => { chosen[t.id] = !all; });
+        paint();
       };
     });
+    ready.forEach(function (t) { h["t:" + t.id] = function () { chosen[t.id] = !chosen[t.id]; paint(); }; });
     wire(el, h);
+    paint();
   }
 
   OSMO.panels = { THEMES, esc, renderSettings, collectTargets, renderApplyPopover };

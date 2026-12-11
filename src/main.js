@@ -55,16 +55,19 @@
   // ---------------- layout: square graph that follows the panel size ----------------
   let lastSide = 0;
   let lastMode = "";
+  let lastK = 0;
   /*
-   * The panel height is shared out in priority order, from FIXED sizes (no
-   * measuring of children: in Premiere such reads can be stale, and
-   * measure → change → measure made the panel shake while resizing):
-   *   1. the curve square, up to COMFORT px
-   *   2. action buttons (small, then full size)
-   *   3. presets (one row, then all rows) — skipped with "Hide presets"
-   *   4. the curve square again, up to the width.
-   * So when the panel shrinks, presets go first, then buttons, and the square
-   * only after that. The square never gets smaller when the panel gets taller.
+   * Curve square, action buttons and presets live in one scroll area (between
+   * the header and the APPLY bar, which always stay visible).
+   * - Uniform size: buttons and presets scale with the panel (factor k), so a
+   *   small panel makes everything smaller together with the curve.
+   * - Priority: the square gets the visible height first (up to COMFORT px);
+   *   buttons and presets come after it. When they do not fit, they are not
+   *   hidden: they sit below and the area scrolls, like a web page. Only when
+   *   everything fits does the square grow further, up to the width — so the
+   *   square never shrinks while the panel grows (no shaking on resize).
+   * All sizes are computed from fixed numbers, never measured from children:
+   * in Premiere such reads can be stale.
    */
   const MIN_GRAPH = 120, COMFORT = 240, HEADER = 34, BOTTOM = 46;
   function layout() {
@@ -74,39 +77,42 @@
     const width = AW < 250 ? "compact tiny" : compact ? "compact" : "";
     const padX = compact ? 16 : 24;
     const wanted = Math.max(MIN_GRAPH, Math.min(AW - padX, 560));   // square limited by width
-    let free = AH - HEADER - BOTTOM - 8;                              // 8 = space around the square
+    const avail = AH - HEADER - BOTTOM - 8;                           // visible height of the scroll area
 
-    // fixed heights of the optional parts at this width
-    const tbW = compact ? 200 : 262, tbSmallW = 186;                   // toolbar width (one row)
-    const tbRows = (w) => (w <= AW - padX ? 1 : 2);
-    const TB_FULL = tbRows(tbW) * 32 + 6 + 8, TB_SMALL = tbRows(tbSmallW) * 26 + 4 + 4;
-    const thumbW = compact ? 36 : 44, rowH = compact ? 37 : 44;     // thumb + 1px border each side + margins
+    // uniform size factor for buttons and presets
+    const k = Math.round(Math.max(0.65, Math.min(1, AW / 320, AH / 500)) * 100) / 100;
+    const btn = Math.round(26 * k), sepM = Math.round(6 * k);
+    const tbWidth = 8 * (btn + 2) + 2 * (1 + 2 * sepM) + 10;
+    const tbRows = tbWidth <= AW - padX ? 1 : 2;
+    const TB_H = tbRows * (btn + 4) + 4 + Math.round(8 * k);        // rows + padding/border + margin above
+    const box = Math.round(36 * k), m = Math.round(3 * k);
+    const thumbW = box + 2 + 2 * m, rowH = box + 2 + 2 * m;
     const perRow = Math.max(1, Math.floor((AW - 24) / thumbW));
     const presetRows = Math.ceil(((saved && saved.items ? saved.items.length : 0) + 1) / perRow);
-    const PRESET_1 = rowH + 16, PRESET_ALL = Math.min(presetRows, 2) * rowH + 16;
+    const PRESETS_H = state.settings.hidePresets ? 0 : Math.min(presetRows, 2) * rowH + 16;
 
-    // 1. square first, up to a comfortable size
-    let side = Math.min(wanted, Math.max(MIN_GRAPH, Math.min(COMFORT, free)));
-    free -= side;
-    // 2. buttons
-    let tb = "tb-hidden";
-    if (free >= TB_FULL) { tb = ""; free -= TB_FULL; } else if (free >= TB_SMALL) { tb = "tb-small"; free -= TB_SMALL; }
-    // 3. presets
-    let presetsH = 0;
-    if (!state.settings.hidePresets && tb === "") {
-      if (free >= PRESET_ALL) presetsH = PRESET_ALL; else if (free >= PRESET_1) presetsH = PRESET_1;
-      free -= presetsH;
-    }
-    // 4. only once buttons and presets are complete, what is left grows the
-    //    square up to the width (growing it earlier would make it shrink back
-    //    when the next part fits: the "shaking" while resizing)
-    const complete = tb === "" && (state.settings.hidePresets || presetsH === PRESET_ALL);
-    if (complete && free > 0) side = Math.min(wanted, side + free);    side = Math.round(side);
+    // 1. the square first, up to a comfortable size
+    let side = Math.min(wanted, Math.max(MIN_GRAPH, Math.min(COMFORT, avail)));
+    // 2. buttons and presets after it; 3. only if all of it fits, the square grows
+    const rest = avail - side - TB_H - PRESETS_H;
+    if (rest > 0) side = Math.min(wanted, side + rest);
+    side = Math.round(side);
 
-    const mode = (width + " " + tb + (presetsH ? "" : " saved-hidden")).replace(/\s+/g, " ").trim();
+    const mode = (width + (state.settings.hidePresets ? " saved-hidden" : "")).trim();
     if (mode !== lastMode) { lastMode = mode; app.className = mode; }
-    const sv = $("saved");
-    if (presetsH && sv.style.height !== presetsH + "px") { sv.style.height = presetsH + "px"; sv.style.maxHeight = presetsH + "px"; }
+    if (k !== lastK) {
+      lastK = k;
+      const tb = $("stage").querySelector(".toolbar");
+      tb.style.marginTop = Math.round(8 * k) + "px";
+      tb.style.minHeight = (btn + 4) + "px";
+      Array.prototype.forEach.call(tb.querySelectorAll(".icon-btn"), function (b) {
+        b.style.width = btn + "px"; b.style.height = btn + "px";
+        const s = b.querySelector("svg");
+        if (s) { s.setAttribute("width", Math.round(14 * k)); s.setAttribute("height", Math.round(14 * k)); }
+      });
+      Array.prototype.forEach.call(tb.querySelectorAll(".sep"), function (s) { s.style.marginLeft = s.style.marginRight = sepM + "px"; });
+      if (saved) saved.setScale(k);
+    }
     if (side !== lastSide) {
       lastSide = side;
       const card = $("graphWrap");
@@ -213,13 +219,18 @@
     const targets = panels.collectTargets(insp, state.curve);
     const ready = targets.filter((t) => t.ok);
     if (!ready.length) { flash(insp && insp.status === "ok" && insp.clips.length ? "Put the playhead between two keyframes" : "Select a clip"); return; }
-    if (ready.length === 1 && targets.length === 1 && state.settings.autoApplySingle) { commitApply(ready); return; }
+    // Only one property can be eased: no question (unless the setting is off).
+    if (ready.length === 1 && state.settings.autoApplySingle) { commitApply(ready); return; }
+    // More than one property or clip under the playhead: ask, per clip → property.
     const clipCount = insp && insp.clips ? insp.clips.length : 0;
-    panels.renderApplyPopover($("popover"), targets, clipCount > 1, function (chosen) {
+    const pop = $("popover");
+    panels.renderApplyPopover(pop, targets, clipCount > 1, function (chosen) {
       hidePopover();
       commitApply(chosen);
-    });
-    $("popover").classList.remove("hidden");
+    }, hidePopover);
+    const list = pop.querySelector(".plist");
+    if (list) list.style.maxHeight = Math.max(80, $("app").clientHeight - 150) + "px";
+    pop.classList.remove("hidden");
   }
 
   let applying = false;

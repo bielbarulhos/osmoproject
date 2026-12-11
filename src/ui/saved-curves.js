@@ -61,6 +61,13 @@
 
   SavedCurves.prototype.setColor = function (c) { this.accent = c; this.render(); };
 
+  /** Uniform size factor (1 = normal), so the presets shrink together with the curve. */
+  SavedCurves.prototype.setScale = function (k) {
+    if (Math.abs((this.scale || 1) - k) < 0.01) return;
+    this.scale = k;
+    this.render();
+  };
+
   /** Highlights the saved curve equal to the editor curve (if any). */
   SavedCurves.prototype.setCurrent = function (curve) {
     const prev = this.current;
@@ -115,18 +122,20 @@
 
   SavedCurves.prototype.render = function () {
     const self = this;
+    const k = this.scale || 1, box = Math.round(36 * k), m = Math.round(3 * k);
+    const st = ' style="width:' + box + "px;height:" + box + "px;margin:0 " + m + "px " + 2 * m + "px " + m + 'px"';
     let html = "";
     this.items.forEach(function (it) {
       const sel = it.id === self.current;
       if (it.id === self.armed) {
-        html += '<div class="thumb confirm" data-id="' + it.id + '" title="Click to delete this curve"><span>Delete?</span></div>';
+        html += '<div class="thumb confirm" data-id="' + it.id + '"' + st + ' title="Click to delete this curve"><span>Delete?</span></div>';
         return;
       }
-      html += '<div class="thumb' + (sel ? " selected" : "") + '" data-id="' + it.id + '">' +
-        OSMO.thumbSVG(it.curve, sel ? self.accent : MUTED, SIZE) +
+      html += '<div class="thumb' + (sel ? " selected" : "") + '" data-id="' + it.id + '"' + st + ">" +
+        OSMO.thumbSVG(it.curve, sel ? self.accent : MUTED, Math.round(SIZE * k)) +
         '<div class="del" data-del="' + it.id + '" title="Remove">×</div></div>';
     });
-    html += '<div class="thumb add" data-add="1" title="Save current curve"><span>+</span></div>';
+    html += '<div class="thumb add" data-add="1"' + st + ' title="Save current curve"><span>+</span></div>';
     this.container.innerHTML = html;
     Array.prototype.forEach.call(this.container.querySelectorAll("[data-id]"), function (n) {
       n.addEventListener("click", function () {
