@@ -2,8 +2,8 @@
  * OSMO PROJECT — Graph Editor (SVG).
  *
  * - Fixed view (like a real curve editor): the 0–100% square never rescales;
- *   there is a fixed margin around it for overshoot, and handles are kept
- *   inside the visible area.
+ *   there is a fixed margin around it for overshoot. Handles may be dragged
+ *   beyond the visible area (the curve keeps following).
  * - SVG elements are created once; while dragging only the curve, the handle
  *   lines and the dragged knob are updated, synchronously on each mouse move
  *   (no extra frame of latency). Nothing runs while idle.
@@ -15,7 +15,6 @@
 
   const HIT = 16;
   const MARGIN = 0.2;                 // visible overshoot around the 0..1 square
-  const LIMIT = MARGIN - 0.03;        // handles stay this far inside the view
   const COL = {
     bg: "#18181b", unit: "#1e1e22", grid: "#2e2e36", border: "#41414c",   // card = --surface
     end: "#f4f4f8", ghost: "#5d5d6b",
@@ -204,7 +203,9 @@
     const m = this._local(e);
     const p = this._fromPx(m.x, m.y);
     const x = Math.min(1, Math.max(0, p.x));                 // time never goes backwards
-    const y = Math.min(1 + LIMIT, Math.max(-LIMIT, p.y));    // overshoot inside the view
+    // Value overshoot is free: the handle may leave the square (and the card),
+    // like in other curve editors. ±20 only guards against absurd values.
+    const y = Math.min(21, Math.max(-20, p.y));
     const c = this.curve;
     if (this.drag.which === 1 ? (x === c.x1 && y === c.y1) : (x === c.x2 && y === c.y2)) return;
     // Fast path: plain object, no solver; only 5 attributes change per move.
@@ -216,26 +217,28 @@
   };
 
   /**
-   * At most ONE redraw per display frame. The first move after a frame is
-   * drawn immediately (no added latency); further moves in the same frame
-   * only update the curve data and are drawn once on the next frame.
-   * Mouse events can arrive faster than the screen refreshes; drawing each
-   * one made the panel fall behind the cursor.
+   * Redraws at up to ~144 per second (one every FRAME_MS), independent of
+   * requestAnimationFrame, which some hosts pace at 60 Hz. A move is drawn at
+   * once if the last draw is old enough (no added latency); faster moves
+   * (mice report up to 1000/s) only update the data and are drawn once when
+   * the slot opens — drawing every event made the panel fall behind the cursor.
    */
+  const FRAME_MS = 1000 / 144;
+  const now = () => (root.performance && root.performance.now ? root.performance.now() : Date.now());
   GraphEditor.prototype._schedule = function () {
     const self = this;
-    if (!this._busy) {
-      this._busy = true;
-      this._dirty = false;
+    if (this._timer) { this._dirty = true; return; }
+    const wait = FRAME_MS - (now() - (this._lastDraw || 0));
+    if (wait <= 0) {
+      this._lastDraw = now();
       this._dragFrame();
-      const raf = root.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
-      raf(function () {
-        self._busy = false;
-        if (self._dirty && self.drag) self._schedule();
-      });
-    } else {
-      this._dirty = true;
+      return;
     }
+    this._dirty = true;
+    this._timer = setTimeout(function () {
+      self._timer = null;
+      if (self._dirty && self.drag) { self._dirty = false; self._lastDraw = now(); self._dragFrame(); }
+    }, wait);
   };
 
   /** Minimal redraw while dragging: curve, handle lines and the dragged knob. */

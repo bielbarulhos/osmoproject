@@ -55,19 +55,35 @@
   // ---------------- layout: square graph that follows the panel size ----------------
   let lastSide = 0;
   let lastMode = "";
+  /*
+   * Size priority when the panel gets short: the curve square is the MOST
+   * important part and shrinks last. Before it, in this order:
+   *   1. presets row → a single row   2. presets hidden
+   *   3. smaller action buttons       4. action buttons hidden
+   * ("Hide presets" in Settings starts at step 2.) Only then does the square
+   * shrink, never below MIN_GRAPH.
+   */
+  const MIN_GRAPH = 120;
+  const LEVELS = ["", "saved-1row", "saved-hidden", "saved-hidden tb-small", "saved-hidden tb-small tb-hidden"];
   function layout() {
-    // 1. density from the panel width (compact controls / tiny = hide extras)
     const app = $("app"), AW = app.clientWidth;
-    const mode = AW && AW < 250 ? "compact tiny" : AW && AW < 330 ? "compact" : "";
-    if (mode !== lastMode) { lastMode = mode; app.className = mode; }
-    // 2. graph = largest square that fits in what is LEFT after the toolbar
+    const width = AW && AW < 250 ? "compact tiny" : AW && AW < 330 ? "compact" : "";
     const stage = $("stage");
-    const W = stage.clientWidth, H = stage.clientHeight;
-    if (!W || !H) return;
     const tb = stage.querySelector(".toolbar");
-    const toolbarH = tb ? tb.offsetHeight + 8 : 40;
-    const padX = mode ? 16 : 24;
-    const side = Math.round(Math.max(60, Math.min(W - padX, H - toolbarH - 8, 560)));
+    const padX = width ? 16 : 24;
+    const wanted = Math.min(AW - padX, 560);                 // square limited only by width
+    const comfortable = Math.min(wanted, 180);               // good enough to read and drag
+    let side = 0, mode = "";
+    for (let i = state.settings.hidePresets ? 2 : 0; i < LEVELS.length; i++) {
+      mode = (width + " " + LEVELS[i]).trim();
+      if (mode !== lastMode) { lastMode = mode; app.className = mode; }
+      const H = stage.clientHeight;
+      if (!AW || !H) return;
+      const toolbarH = tb && tb.offsetParent !== null ? tb.offsetHeight + 8 : 0;
+      side = Math.min(wanted, H - toolbarH - 8);
+      if (side >= comfortable) break;
+    }
+    side = Math.round(Math.max(MIN_GRAPH, side));
     if (side !== lastSide) {
       lastSide = side;
       const card = $("graphWrap");
@@ -147,6 +163,7 @@
     if (logo) logo.setAttribute("stroke", accent);
     graph.setAccent(accent);
     saved.setColor(accent);
+    if ("hidePresets" in patch) layout();           // the curve square takes the freed space
     if (!$("settingsPanel").classList.contains("hidden")) renderSettings();
   }
   function renderSettings() {

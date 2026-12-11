@@ -67,6 +67,13 @@ body {
 #app.compact .bottombar { padding: 0 8px; }
 #app.compact .btn.primary { padding: 7px 12px; letter-spacing: 1.6px; }
 #app.compact .header { padding: 0 6px 0 8px; }
+/* height priority (layout() in main.js): presets and buttons give way before the curve square */
+#app.saved-1row .saved { max-height: 52px; }
+#app.saved-hidden .saved { display: none; }
+#app.tb-small .toolbar { min-height: 26px; margin-top: 4px; padding: 1px 3px; }
+#app.tb-small .icon-btn { width: 21px; height: 22px; margin: 0; }
+#app.tb-small .sep { margin: 0 2px; }
+#app.tb-hidden .toolbar { display: none; }
 #app.tiny .brand span { display: none; }
 #app.tiny .selinfo { display: none; }
 #app.tiny .bottombar { justify-content: center; }

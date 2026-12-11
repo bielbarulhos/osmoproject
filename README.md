@@ -34,7 +34,8 @@ O OSMO cria keyframes intermediários que seguem a curva. Ele não altera os key
 - **Presets prontos:** Bounce, Speed Ramp e curvas clássicas de ease.
 - **Salve as suas curvas** com o botão **+**. Para apagar uma, passe o mouse e clique no **×** (ele pede confirmação).
 - **Ferramentas:** inverter, espelhar, desfazer/refazer, copiar e colar curvas.
-- **Temas de cor** e **Restore defaults** ficam no ícone de engrenagem.
+- **Temas de cor**, **Hide presets** (mais espaço para a curva) e **Restore defaults** ficam no ícone de engrenagem.
+- **O painel se adapta ao tamanho:** quando falta espaço, os presets e os botões encolhem antes da curva.
 
 ---
 

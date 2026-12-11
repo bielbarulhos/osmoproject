@@ -34,8 +34,10 @@
         '<span class="swatch' + (s.theme === k ? " selected" : "") + '" title="' + k + '" data-act="theme:' + k + '" style="background:' + THEMES[k] + '"></span>').join("") + "</div>" +
       "<h5>APPLY</h5>" +
       '<div class="line">' + check(s.autoApplySingle, "auto") + '<span class="grow">Apply directly when there is only one property</span></div>' +
+      "<h5>PANEL</h5>" +
+      '<div class="line">' + check(s.hidePresets, "hidePresets") + '<span class="grow">Hide presets (more room for the curve)</span></div>' +
       "<h5>ABOUT</h5>" +
-      '<div class="note">OSMO PROJECT 1.0.0 · free & open source (MIT)</div>' +
+      '<div class="note">OSMO PROJECT 1.0.1 · free & open source (MIT)</div>' +
       '<div class="line"><span class="btn small" data-act="reset">Restore defaults</span></div>';
     // Diagnostics first, so they are visible without scrolling.
     const debug = !!(OSMO.config && OSMO.config.debug);
@@ -48,6 +50,7 @@
     const h = {
       close: onClose,
       auto: () => onChange({ autoApplySingle: !s.autoApplySingle }),
+      hidePresets: () => onChange({ hidePresets: !s.hidePresets }),
       reset: () => { onChange(Object.assign({}, OSMO.storage.DEFAULT_SETTINGS)); if (onRestore) onRestore(); },
     };
     Object.keys(THEMES).forEach((k) => { h["theme:" + k] = () => onChange({ theme: k }); });

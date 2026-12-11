@@ -15,6 +15,7 @@
   const DEFAULT_SETTINGS = Object.freeze({
     theme: "blue",
     autoApplySingle: true,
+    hidePresets: false,
   });
   function loadSettings() { return Object.assign({}, DEFAULT_SETTINGS, get("settings", {})); }
   function saveSettings(s) { return set("settings", s); }
