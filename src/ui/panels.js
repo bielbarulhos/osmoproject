@@ -37,7 +37,7 @@
       "<h5>PANEL</h5>" +
       '<div class="line">' + check(s.hidePresets, "hidePresets") + '<span class="grow">Hide presets (more room for the curve)</span></div>' +
       "<h5>ABOUT</h5>" +
-      '<div class="note">OSMO PROJECT 1.0.1 · free & open source (MIT)</div>' +
+      '<div class="note">OSMO PROJECT 1.0.2 · free & open source (MIT)</div>' +
       '<div class="line"><span class="btn small" data-act="reset">Restore defaults</span></div>';
     // Diagnostics first, so they are visible without scrolling.
     const debug = !!(OSMO.config && OSMO.config.debug);

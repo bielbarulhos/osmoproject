@@ -68,7 +68,6 @@ body {
 #app.compact .btn.primary { padding: 7px 12px; letter-spacing: 1.6px; }
 #app.compact .header { padding: 0 6px 0 8px; }
 /* height priority (layout() in main.js): presets and buttons give way before the curve square */
-#app.saved-1row .saved { max-height: 52px; }
 #app.saved-hidden .saved { display: none; }
 #app.tb-small .toolbar { min-height: 26px; margin-top: 4px; padding: 1px 3px; }
 #app.tb-small .icon-btn { width: 21px; height: 22px; margin: 0; }
@@ -80,7 +79,7 @@ body {
 #app.tiny .sep { display: none; }
 
 /* ---- saved curves ---- */
-.saved { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 10px 12px 6px 12px; flex-shrink: 0; overflow-y: auto; max-height: 92px; }
+.saved { box-sizing: border-box; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 10px 12px 6px 12px; flex-shrink: 0; overflow-y: auto; max-height: 92px; }
 .thumb { position: relative; width: 36px; height: 36px; margin: 0 3px 6px 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .thumb:hover { border-color: var(--line-2); }
 .thumb.selected { border-color: var(--accent-line); }

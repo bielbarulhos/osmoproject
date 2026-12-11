@@ -43,10 +43,21 @@
       near(f(p.x), p.y, 1e-5, "t=" + i / 50);
     }
   });
-  test("bezier: time handles are clamped, value overshoot kept", () => {
+  test("bezier: handles are free on all sides (only absurd values bounded)", () => {
     const n = B.normalize({ x1: -0.5, y1: -0.6, x2: 1.4, y2: 1.7 });
-    ok(n.x1 === 0 && n.x2 === 1, "x clamped");
+    ok(n.x1 === -0.5 && n.x2 === 1.4, "x kept");
     ok(n.y1 === -0.6 && n.y2 === 1.7, "y kept");
+    const far = B.normalize({ x1: -999, y1: 999, x2: 2, y2: 1 });
+    ok(far.x1 === -50 && far.y1 === 51, "absurd values bounded");
+  });
+  test("bezier: handles outside the square still give a valid forward-in-time curve", () => {
+    for (const def of [{ x1: -0.8, y1: 0.5, x2: 1.9, y2: 0.4 }, { x1: 2.5, y1: 1.2, x2: -1.5, y2: -0.3 }, { x1: 1.6, y1: 0, x2: 0.2, y2: 1 }]) {
+      const f = B.createSolver(def);
+      near(f(0), 0, 1e-9, "start"); near(f(1), 1, 1e-9, "end");
+      for (let i = 0; i <= 200; i++) { const v = f(i / 200); ok(isFinite(v), "finite at " + i / 200); }
+    }
+    // inside the square nothing changed: still the exact CSS ease value
+    near(B.createSolver({ x1: 0.25, y1: 0.1, x2: 0.25, y2: 1 })(0.5), 0.8024033877399112, 1e-4, "css ease");
   });
   test("bezier: NaN input replaced by defaults", () => {
     const n = B.normalize({ x1: NaN, y1: Infinity, x2: "a", y2: 1 });

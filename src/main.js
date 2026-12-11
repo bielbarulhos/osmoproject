@@ -56,34 +56,57 @@
   let lastSide = 0;
   let lastMode = "";
   /*
-   * Size priority when the panel gets short: the curve square is the MOST
-   * important part and shrinks last. Before it, in this order:
-   *   1. presets row → a single row   2. presets hidden
-   *   3. smaller action buttons       4. action buttons hidden
-   * ("Hide presets" in Settings starts at step 2.) Only then does the square
-   * shrink, never below MIN_GRAPH.
+   * The panel height is shared out in priority order, from FIXED sizes (no
+   * measuring of children: in Premiere such reads can be stale, and
+   * measure → change → measure made the panel shake while resizing):
+   *   1. the curve square, up to COMFORT px
+   *   2. action buttons (small, then full size)
+   *   3. presets (one row, then all rows) — skipped with "Hide presets"
+   *   4. the curve square again, up to the width.
+   * So when the panel shrinks, presets go first, then buttons, and the square
+   * only after that. The square never gets smaller when the panel gets taller.
    */
-  const MIN_GRAPH = 120;
-  const LEVELS = ["", "saved-1row", "saved-hidden", "saved-hidden tb-small", "saved-hidden tb-small tb-hidden"];
+  const MIN_GRAPH = 120, COMFORT = 240, HEADER = 34, BOTTOM = 46;
   function layout() {
-    const app = $("app"), AW = app.clientWidth;
-    const width = AW && AW < 250 ? "compact tiny" : AW && AW < 330 ? "compact" : "";
-    const stage = $("stage");
-    const tb = stage.querySelector(".toolbar");
-    const padX = width ? 16 : 24;
-    const wanted = Math.min(AW - padX, 560);                 // square limited only by width
-    const comfortable = Math.min(wanted, 180);               // good enough to read and drag
-    let side = 0, mode = "";
-    for (let i = state.settings.hidePresets ? 2 : 0; i < LEVELS.length; i++) {
-      mode = (width + " " + LEVELS[i]).trim();
-      if (mode !== lastMode) { lastMode = mode; app.className = mode; }
-      const H = stage.clientHeight;
-      if (!AW || !H) return;
-      const toolbarH = tb && tb.offsetParent !== null ? tb.offsetHeight + 8 : 0;
-      side = Math.min(wanted, H - toolbarH - 8);
-      if (side >= comfortable) break;
+    const app = $("app"), AW = app.clientWidth, AH = app.clientHeight;
+    if (!AW || !AH) return;
+    const compact = AW < 330;
+    const width = AW < 250 ? "compact tiny" : compact ? "compact" : "";
+    const padX = compact ? 16 : 24;
+    const wanted = Math.max(MIN_GRAPH, Math.min(AW - padX, 560));   // square limited by width
+    let free = AH - HEADER - BOTTOM - 8;                              // 8 = space around the square
+
+    // fixed heights of the optional parts at this width
+    const tbW = compact ? 200 : 262, tbSmallW = 186;                   // toolbar width (one row)
+    const tbRows = (w) => (w <= AW - padX ? 1 : 2);
+    const TB_FULL = tbRows(tbW) * 32 + 6 + 8, TB_SMALL = tbRows(tbSmallW) * 26 + 4 + 4;
+    const thumbW = compact ? 36 : 44, rowH = compact ? 37 : 44;     // thumb + 1px border each side + margins
+    const perRow = Math.max(1, Math.floor((AW - 24) / thumbW));
+    const presetRows = Math.ceil(((saved && saved.items ? saved.items.length : 0) + 1) / perRow);
+    const PRESET_1 = rowH + 16, PRESET_ALL = Math.min(presetRows, 2) * rowH + 16;
+
+    // 1. square first, up to a comfortable size
+    let side = Math.min(wanted, Math.max(MIN_GRAPH, Math.min(COMFORT, free)));
+    free -= side;
+    // 2. buttons
+    let tb = "tb-hidden";
+    if (free >= TB_FULL) { tb = ""; free -= TB_FULL; } else if (free >= TB_SMALL) { tb = "tb-small"; free -= TB_SMALL; }
+    // 3. presets
+    let presetsH = 0;
+    if (!state.settings.hidePresets && tb === "") {
+      if (free >= PRESET_ALL) presetsH = PRESET_ALL; else if (free >= PRESET_1) presetsH = PRESET_1;
+      free -= presetsH;
     }
-    side = Math.round(Math.max(MIN_GRAPH, side));
+    // 4. only once buttons and presets are complete, what is left grows the
+    //    square up to the width (growing it earlier would make it shrink back
+    //    when the next part fits: the "shaking" while resizing)
+    const complete = tb === "" && (state.settings.hidePresets || presetsH === PRESET_ALL);
+    if (complete && free > 0) side = Math.min(wanted, side + free);    side = Math.round(side);
+
+    const mode = (width + " " + tb + (presetsH ? "" : " saved-hidden")).replace(/\s+/g, " ").trim();
+    if (mode !== lastMode) { lastMode = mode; app.className = mode; }
+    const sv = $("saved");
+    if (presetsH && sv.style.height !== presetsH + "px") { sv.style.height = presetsH + "px"; sv.style.maxHeight = presetsH + "px"; }
     if (side !== lastSide) {
       lastSide = side;
       const card = $("graphWrap");
@@ -268,6 +291,8 @@
     });
     saved = new OSMO.SavedCurves({ container: $("saved"), onPick: (c) => setCurve(c, true) });
     saved.onAdd = function () { flash(saved.add(state.curve) ? "Curve saved" : "Already saved"); };
+    const savedRender = saved.render.bind(saved);       // presets added/removed → row count may change
+    saved.render = function () { savedRender(); if (graph) layout(); };
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-cmd]"), function (n) {
       n.addEventListener("click", function () { const f = commands[n.getAttribute("data-cmd")]; if (f) f(); });

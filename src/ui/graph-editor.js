@@ -202,10 +202,11 @@
     if (!this.drag) return;
     const m = this._local(e);
     const p = this._fromPx(m.x, m.y);
-    const x = Math.min(1, Math.max(0, p.x));                 // time never goes backwards
-    // Value overshoot is free: the handle may leave the square (and the card),
-    // like in other curve editors. ±20 only guards against absurd values.
-    const y = Math.min(21, Math.max(-20, p.y));
+    // Handles are free on all four sides: they may leave the square and the
+    // card and follow the mouse as far as it goes. ±50 squares only guards
+    // against absurd values. Time loops are resolved forward (see bezier.js).
+    const x = Math.min(51, Math.max(-50, p.x));
+    const y = Math.min(51, Math.max(-50, p.y));
     const c = this.curve;
     if (this.drag.which === 1 ? (x === c.x1 && y === c.y1) : (x === c.x2 && y === c.y2)) return;
     // Fast path: plain object, no solver; only 5 attributes change per move.
