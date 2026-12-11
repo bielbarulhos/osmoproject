@@ -15,6 +15,9 @@
       </svg>
       <div class="brand"><b>OSMO</b><span>PROJECT</span></div>
       <div class="spacer"></div>
+      <div class="icon-btn" id="btnRestore" title="Restore default presets">
+        <svg width="13" height="13" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7" stroke="#8d8d9c" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M3.6 1.8v3.1h3.1" stroke="#8d8d9c" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.4" fill="#8d8d9c"/></svg>
+      </div>
       <span class="dot" id="connDot" title="Premiere"></span>
       <div class="icon-btn" id="btnSettings" title="Diagnostics (developer build)">
         <svg width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" stroke="#8d8d9c" stroke-width="1.4" fill="none"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="#8d8d9c" stroke-width="1.4"/></svg>
@@ -26,6 +29,9 @@
     <!-- STAGE -->
     <div class="stage" id="stage">
       <div class="graph-card" id="graphWrap"></div>
+      <div class="row3" id="tbRow">
+      <div class="slot"></div>
+      <div class="mid">
       <div class="toolbar">
         <div class="icon-btn" data-cmd="undo" title="Undo last curve change"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M5 4L2 7l3 3" stroke="#a3a3b2" stroke-width="1.5" fill="none"/><path d="M2.5 7H10a3.5 3.5 0 0 1 0 7H7" stroke="#a3a3b2" stroke-width="1.5" fill="none"/></svg></div>
         <div class="icon-btn" data-cmd="redo" title="Redo curve change"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M11 4l3 3-3 3" stroke="#a3a3b2" stroke-width="1.5" fill="none"/><path d="M13.5 7H6a3.5 3.5 0 0 0 0 7h3" stroke="#a3a3b2" stroke-width="1.5" fill="none"/></svg></div>
@@ -38,10 +44,18 @@
         <div class="icon-btn" data-cmd="copy" title="Copy curve"><svg width="12" height="12" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5" stroke="#a3a3b2" stroke-width="1.4" fill="none"/><path d="M3 10.5V3.5A1 1 0 0 1 4 2.5h6.5" stroke="#a3a3b2" stroke-width="1.4" fill="none"/></svg></div>
         <div class="icon-btn" data-cmd="paste" title="Paste curve"><svg width="12" height="12" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="11.5" rx="1.5" stroke="#a3a3b2" stroke-width="1.4" fill="none"/><rect x="5.5" y="1.5" width="5" height="3" rx="1" fill="#a3a3b2"/></svg></div>
       </div>
+      </div>
+      <!-- "+" (save curve); becomes the red trash in edit mode -->
+      <div class="slot right" id="slotAdd"></div>
+      </div>
     </div>
 
-    <!-- SAVED CURVES -->
-    <div class="saved" id="saved"></div>
+    <!-- SAVED CURVES, with the pencil (edit mode) on the right; it becomes OK in edit mode -->
+    <div class="row3 prow" id="pRow">
+      <div class="slot"></div>
+      <div class="saved mid" id="saved"></div>
+      <div class="slot right" id="slotEdit"></div>
+    </div>
     </div>
 
     <!-- BOTTOM BAR -->

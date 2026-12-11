@@ -50,6 +50,8 @@
 
   function SavedCurves(opts) {
     this.container = opts.container;
+    this.addSlot = opts.addSlot;       // right of the toolbar: "+" (trash in edit mode)
+    this.editSlot = opts.editSlot;     // right of the presets: pencil (OK in edit mode)
     this.onPick = opts.onPick;
     this.accent = "#3b82f6";
     this.items = load();
@@ -99,6 +101,30 @@
     this.render();
   };
 
+  /**
+   * Restore defaults: the default curves (Bounce, Speed Ramp and the classic
+   * eases) come back in their original order, in front of the user's own
+   * curves, which are all kept. Nothing is deleted.
+   */
+  SavedCurves.prototype.restoreDefaults = function () {
+    const defaults = PRESETS.map((p) => ({ id: p.id, curve: C.validate(p.curve) }))
+      .concat(SEED.map((b, i) => ({ id: "seed" + i, curve: C.makeBezier(b) })));
+    const used = {};
+    let added = 0;
+    const front = defaults.map(function (d) {
+      const have = this.items.find((i) => !used[i.id] && (i.id === d.id || C.equals(i.curve, d.curve)));
+      if (have) { used[have.id] = true; return have; }
+      added++;
+      return d;
+    }, this);
+    this.items = front.concat(this.items.filter((i) => !used[i.id]));
+    this.editing = false;
+    this.marked = {};
+    this._persist();
+    this.render();
+    return added;
+  };
+
   SavedCurves.prototype.removeMarked = function () {
     const self = this, ids = Object.keys(this.marked || {}).filter((id) => self.marked[id]);
     if (!ids.length) return 0;
@@ -129,14 +155,13 @@
       html += '<div class="thumb' + (sel ? " selected" : "") + (mk ? " marked" : "") + (self.editing ? " editing" : "") + '" data-id="' + it.id + '">' +
         OSMO.thumbSVG(it.curve, sel ? self.accent : mk ? "#f2a7b0" : MUTED, Math.round(SIZE * k)) + "</div>";
     });
-    if (this.editing) {
-      html += '<div class="thumb tool trash' + (count ? "" : " off") + '" data-tool="trash" title="Delete selected curves">' + icon(ICON_TRASH, "#ffffff", isz) + "</div>";
-      html += '<div class="thumb tool on" data-tool="edit" title="Done">' + icon(ICON_DONE, this.accent, isz) + "</div>";
-    } else {
-      html += '<div class="thumb add" data-tool="add" title="Save current curve"><span>+</span></div>';
-      html += '<div class="thumb tool" data-tool="edit" title="Edit presets (select to delete)">' + icon(ICON_PENCIL, MUTED, isz) + "</div>";
-    }
     this.container.innerHTML = html;
+    if (this.addSlot) this.addSlot.innerHTML = this.editing
+      ? '<div class="thumb tool trash' + (count ? "" : " off") + '" data-tool="trash" title="Delete selected curves">' + icon(ICON_TRASH, "#ffffff", isz) + "</div>"
+      : '<div class="thumb add" data-tool="add" title="Save current curve"><span>+</span></div>';
+    if (this.editSlot) this.editSlot.innerHTML = this.editing
+      ? '<div class="thumb tool on" data-tool="edit" title="Done">' + icon(ICON_DONE, this.accent, isz) + "</div>"
+      : '<div class="thumb tool" data-tool="edit" title="Edit presets (select to delete)">' + icon(ICON_PENCIL, MUTED, isz) + "</div>";
     Array.prototype.forEach.call(this.container.querySelectorAll("[data-id]"), function (n) {
       n.addEventListener("click", function () {
         const id = n.getAttribute("data-id");
@@ -145,14 +170,14 @@
         if (it) self.onPick(C.clone(it.curve));
       });
     });
-    Array.prototype.forEach.call(this.container.querySelectorAll("[data-tool]"), function (n) {
+    [this.addSlot, this.editSlot].filter(Boolean).forEach(function (slot) { Array.prototype.forEach.call(slot.querySelectorAll("[data-tool]"), function (n) {
       n.addEventListener("click", function () {
         const t = n.getAttribute("data-tool");
         if (t === "add" && self.onAdd) self.onAdd();
         else if (t === "edit") self.setEditing(!self.editing);
         else if (t === "trash") { const n2 = self.removeMarked(); if (n2 && self.onDeleted) self.onDeleted(n2); }
       });
-    });
+    }); });
   };
 
   OSMO.SavedCurves = SavedCurves;

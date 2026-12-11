@@ -52,12 +52,17 @@ body {
 .stage { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 4px 12px 0 12px; }
 .graph-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .graph-svg { position: absolute; left: 0; top: 0; }
-.toolbar { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; min-height: 32px; max-width: 100%; margin-top: 8px; padding: 2px 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; flex-shrink: 0; }
+/* three-column rows: empty slot | centered content | slot with "+" or pencil (right) */
+.row3 { display: flex; flex-direction: row; align-items: center; align-self: center; flex-shrink: 0; }
+.row3.prow { align-items: flex-start; }
+.row3 .mid { flex: 1 1 0; min-width: 0; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.slot { flex-shrink: 0; display: flex; flex-direction: row; justify-content: flex-end; }
+.toolbar { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; min-height: 32px; max-width: 100%; margin-top: 0; padding: 2px 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; flex-shrink: 0; }
 
 /* ---- sizes: every px size below is the BASE size; src/ui/scale.js multiplies them by one factor ---- */
 
 /* ---- saved curves ---- */
-.saved { box-sizing: border-box; align-self: center; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 10px 12px 6px 12px; flex-shrink: 0; }
+.saved { box-sizing: border-box; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 10px 12px 6px 12px; flex-shrink: 0; }
 .thumb { position: relative; width: 36px; height: 36px; margin: 0 3px 6px 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .thumb:hover { border-color: var(--line-2); }
 .thumb.selected { border-color: var(--accent-line); }

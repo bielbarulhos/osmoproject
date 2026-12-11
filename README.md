@@ -32,7 +32,8 @@ Pronto. Não precisa de conta, de login nem de nenhum programa extra.
 O OSMO cria keyframes intermediários que seguem a curva. Ele não altera os keyframes do início e do fim, nem nada antes ou depois deles. Cada aplicação é desfeita com **um único Ctrl+Z**.
 
 - **Presets prontos:** Bounce, Speed Ramp e curvas clássicas de ease.
-- **Salve as suas curvas** com o botão **+**. Para apagar, clique no **lápis**, marque as curvas que quer remover e clique na **lixeira vermelha**. Clique no lápis de novo para sair sem apagar.
+- **Salve as suas curvas** com o botão **+**, à direita da barra de botões. Para apagar, clique no **lápis**, à direita dos presets, marque as curvas que quer remover e clique na **lixeira vermelha** (no lugar do +). Clique no ✓ para sair sem apagar.
+- **Restore defaults:** o botão de seta circular no topo, ao lado da bolinha verde, traz de volta os presets prontos que você apagou, sem mexer nas suas curvas.
 - **Ferramentas:** inverter, espelhar, desfazer/refazer, copiar e colar curvas.
 - **O painel se adapta ao tamanho:** o app inteiro aumenta e diminui por igual (curva, botões, presets e o botão de aplicar), cabendo sem precisar rolar. Em painéis muito pequenos, a área do meio rola de forma suave.
 - **Várias propriedades ou camadas sob o playhead:** o OSMO pergunta antes, mostrando cada camada com suas propriedades para você marcar ou desmarcar.

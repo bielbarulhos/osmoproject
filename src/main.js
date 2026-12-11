@@ -69,9 +69,10 @@
   const HEADER = 34, BOTTOM = 47, STAGE_TOP = 6, TOOLBAR = 36, THUMB = 32, SAVED_PAD = 12;
   // The presets area is BASE_W * k wide, so the number per row never changes
   // with k (a row count that depends on k would make the panel jump).
-  const PER_ROW = Math.floor((BASE_W - 24) / THUMB);
+  const SLOT = 34;                                        // side columns: "+" / pencil on the right, empty on the left
+  const PER_ROW = Math.floor((BASE_W - 2 * SLOT - 8) / THUMB);
   function presetRows() {
-    return Math.ceil(((saved && saved.items ? saved.items.length : 0) + 2) / PER_ROW);    // + the "+" and pencil tiles
+    return Math.ceil(((saved && saved.items ? saved.items.length : 0)) / PER_ROW) || 1;
   }
   function baseHeight(rows) {
     const presets = SAVED_PAD + rows * THUMB;
@@ -89,7 +90,7 @@
     if (k !== lastK) {
       lastK = k;
       OSMO.scale.apply(app, k);
-      $("saved").style.width = Math.round(BASE_W * k) + "px";
+      ["tbRow", "pRow"].forEach((id) => { $(id).style.width = Math.round(BASE_W * k) + "px"; });
       if (saved) saved.setScale(k);
     }
     const side = Math.round(GRAPH * k);
@@ -276,11 +277,16 @@
       onEdit: (c) => { state.curve = c; },
       onEditEnd: (c) => { state.curve = c; saved.setCurrent(c); updateToolbar(); },
     });
-    saved = new OSMO.SavedCurves({ container: $("saved"), onPick: (c) => setCurve(c, true) });
+    saved = new OSMO.SavedCurves({ container: $("saved"), addSlot: $("slotAdd"), editSlot: $("slotEdit"), onPick: (c) => setCurve(c, true) });
     saved.onAdd = function () { flash(saved.add(state.curve) ? "Curve saved" : "Already saved"); };
     saved.onDeleted = function (n) { flash(n === 1 ? "1 curve deleted" : n + " curves deleted"); };
     const savedRender = saved.render.bind(saved);       // presets added/removed → row count may change
-    saved.render = function () { savedRender(); rescale($("saved")); if (graph) layout(); };
+    saved.render = function () { savedRender(); rescale($("saved")); rescale($("slotAdd")); rescale($("slotEdit")); if (graph) layout(); };
+    $("btnRestore").addEventListener("click", function () {
+      const n = saved.restoreDefaults();
+      saved.setCurrent(state.curve);
+      flash(n ? "Default presets restored" : "Default presets already there");
+    });
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-cmd]"), function (n) {
       n.addEventListener("click", function () { const f = commands[n.getAttribute("data-cmd")]; if (f) f(); });
